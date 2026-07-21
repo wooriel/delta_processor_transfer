@@ -83,6 +83,8 @@ def create_model( FLAGS  ):
 
     data_loss_B, shapeLoss_B, densityLoss_B = get_Geometric_Loss(Predicted_B, pointSet_B_ph, FLAGS)
 
+    domainA, domainB = FLAGS.domain_A, FLAGS.domain_B
+
     mean_normal_difference = get_Normal_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph, domainA, domainB)
     mean_curvat_difference = get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B)
 
@@ -92,7 +94,8 @@ def create_model( FLAGS  ):
         regul_loss = tf.constant(0.0, dtype=tf.float32)
 
     DataLoss = data_loss_A + data_loss_B
-    TotalLoss = DataLoss + regul_loss * FLAGS.regularWeight
+    TotalLoss = DataLoss + regul_loss * FLAGS.regularWeight + mean_curvat_difference * FLAGS.curvatWeight \
+              + mean_normal_difference * FLAGS.normalWeight
 
     train_variables = tf.trainable_variables()
     trainer = tf.train.AdamOptimizer(learning_rate)
