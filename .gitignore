@@ -1,0 +1,5 @@
+data_hdf5/
+output_*/
+figures/
+*.txt
+pointnet_plusplus/
