@@ -22,6 +22,7 @@ Model = collections.namedtuple("Model", \
                                regul_loss, \
                                mean_normal_difference, \
                                mean_curvat_difference, \
+                               domainA, domainB, \
                                data_train, total_train, \
                                learning_rate,  global_step,  bn_decay, \
                                training_sum_ops, testing_sum_ops,\
@@ -82,7 +83,7 @@ def create_model( FLAGS  ):
 
     data_loss_B, shapeLoss_B, densityLoss_B = get_Geometric_Loss(Predicted_B, pointSet_B_ph, FLAGS)
 
-    mean_normal_difference = get_Normal_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B)
+    mean_normal_difference = get_Normal_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph, domainA, domainB)
     mean_curvat_difference = get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B)
 
     if FLAGS.regularWeight > 0:
@@ -311,7 +312,7 @@ def get_Curvature(covA, covB, gather_idxA1=None, gather_idxB1=None):
     return curvatureA, curvatureB
 
 
-def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_B):
+def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_B, is_training_ph, domainA=None, domainB=None):
     pca_k = 7
     # --1-- compute nearest point on pointSet from Predicted point
     # compute distance between predicted / target point cloud
@@ -363,13 +364,22 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     dotB = tf.abs(dotB)
     dotA = tf.clip_by_value(dotA, 0.0, 1.0)
     dotB = tf.clip_by_value(dotB, 0.0, 1.0)
-    thetaA = tf.acos(dotA)  # [B, N]
-    thetaB = tf.acos(dotB)
-    mean_normal_differenceA = tf.reduce_mean(thetaA)
-    mean_normal_differenceB = tf.reduce_mean(thetaB)
-
-    # 0.5 * (mean_normal_differenceA + mean_normal_differenceB)
-    return mean_normal_differenceA
+    no_normal_domain = {"skeleton", "cross"}
+    mean_normal_differenceA, mean_normal_differenceB = None, None
+    if is_training_ph:
+        mean_normal_differenceA = tf.reduce_mean(dotA)
+        mean_normal_differenceB = tf.reduce_mean(dotB)
+    else:
+        thetaA = tf.acos(dotA)  # [B, N]
+        thetaB = tf.acos(dotB)
+        mean_normal_differenceA = tf.reduce_mean(thetaA)
+        mean_normal_differenceB = tf.reduce_mean(thetaB)
+    if domainA in no_normal_domain:
+        return mean_normal_differenceB
+    elif domainB in no_normal_domain:
+        return mean_normal_differenceA
+    else:
+        return 0.5 * (mean_normal_differenceA + mean_normal_differenceB)
 
 
 def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B):
@@ -418,8 +428,7 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
     mean_curvature_differenceA = tf.reduce_mean(cur_difA)
     mean_curvature_differenceB = tf.reduce_mean(cur_difB)
 
-    # 0.5 * (mean_curvature_differenceA + mean_curvature_differenceB)
-    return mean_curvature_differenceA
+    return 0.5 * (mean_curvature_differenceA + mean_curvature_differenceB)
 
 
 def pairwise_l2_norm2_batch(x, y, scope=None):

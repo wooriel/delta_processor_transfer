@@ -35,6 +35,8 @@ parser.add_argument('--decayEpoch',  type=int, default=50, help='steps(how many 
 
 parser.add_argument("--densityWeight", type=float, default=1.0, help="density weight [default: 1.0]")
 parser.add_argument("--regularWeight", type=float, default=0.1, help="regularization weight [default: 0.1]")
+parser.add_argument("--normalWeight", type=float, default=0.1, help="normal weight [default: 0.1]")
+parser.add_argument("--curvatWeight", type=float, default=0.1, help="curvature weight [default: 0.1]")
 parser.add_argument("--nnk", type=int, default=8, help="density:  number of nearest neighbours [default: 8]")
 
 parser.add_argument("--range_max", type=float, default=1.0, help="max length of point displacement[default: 1.0]")
@@ -143,6 +145,8 @@ def train():
             pointsets_A = Train_examples_shuffled.pointsets_A
             pointsets_B = Train_examples_shuffled.pointsets_B
             names = Train_examples_shuffled.names
+            domainA = FLAGS.domain_A
+            domainB = FLAGS.domain_B
 
             num_data = pointsets_A.shape[0]
             num_batch = num_data // batch_size
@@ -156,6 +160,8 @@ def train():
             total_density_loss_B = 0.0
 
             total_reg_loss = 0.0
+            total_normal_difference = 0.0 # mean normal diff
+            total_curvat_difference = 0.0 # mean curvature diff
 
             for j in range(num_batch):
 
@@ -177,6 +183,10 @@ def train():
                     "data_loss_A": model.data_loss_A,
                     "data_loss_B": model.data_loss_B,
                     "regul_loss": model.regul_loss,
+                    "mean_normal_difference": model.mean_normal_difference, # mean normal diff
+                    "mean_curvat_difference" : model.mean_curvat_difference, # mean curvature diff
+                    "domainA" : model.domainA, # start model domain
+                    "domainB" : model.domainB, # target model domain
                     "learning_rate": model.learning_rate,
                     "global_step": model.global_step,
                 }
@@ -193,6 +203,8 @@ def train():
                 total_density_loss_B += results["densityLoss_B"]
 
                 total_reg_loss += results["regul_loss"]
+                total_normal_difference += results["mean_normal_difference"] # mean normal diff
+                total_curvat_difference += results["mean_curvat_difference"] # mean curvature diff
 
 
                 if j % 50 == 0:
@@ -218,6 +230,8 @@ def train():
             total_shape_loss_B  /= num_batch
             total_density_loss_B   /= num_batch
             total_reg_loss         /= num_batch
+            total_normal_difference /= num_batch # mean normal diff
+            total_curvat_difference /= num_batch # mean curvature diff
 
             # evaluate summaries
             training_sum = sess.run( model.training_sum_ops, \
@@ -238,6 +252,9 @@ def train():
 
             print(  '\tReg_loss: %.4f\n' % total_reg_loss)
 
+            print('\tMean_normal_difference: %.6f rad\n' % total_normal_difference) # mean normal diff
+            print('\tMean_normal_difference: %.6f %%\n' % (total_normal_difference/(math.pi/2)*100)) # mean normal diff by percentage
+            print('\tMean_curvature_difference: %.12f\n' % total_curvat_difference) # mean curvature diff
 
             elapsed_time = time.time() - start_time
             print( '\tply/sec:' + str( round(num_data/elapsed_time) ) )
