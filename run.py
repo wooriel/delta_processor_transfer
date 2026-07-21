@@ -14,8 +14,8 @@ import math
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(BASE_DIR)
 
-import P2PNET
-import ioUtil
+import geo_trans
+import util_io
 
 # DEFAULT SETTINGS
 parser = argparse.ArgumentParser()
@@ -50,8 +50,8 @@ parser.add_argument('--output_dir', type=str,  default=None, help='do not set th
 
 FLAGS = parser.parse_args()
 
-Train_examples = ioUtil.load_examples(FLAGS.train_hdf5, FLAGS.domain_A, FLAGS.domain_B, 'names')
-Test_examples  = ioUtil.load_examples(FLAGS.test_hdf5, FLAGS.domain_A, FLAGS.domain_B, 'names')
+Train_examples = util_io.load_examples(FLAGS.train_hdf5, FLAGS.domain_A, FLAGS.domain_B, 'names')
+Test_examples  = util_io.load_examples(FLAGS.test_hdf5, FLAGS.domain_A, FLAGS.domain_B, 'names')
 
 FLAGS.point_num = Train_examples.pointsets_A.shape[1]
 POINT_NUM = FLAGS.point_num
@@ -85,8 +85,8 @@ if not os.path.exists(SUMMARIES_FOLDER):
 
 
 ########## Save test input
-ioUtil.output_point_cloud_ply( Test_examples.pointsets_A,  Test_examples.names, output_dir, 'gt_'+FLAGS.domain_A)
-ioUtil.output_point_cloud_ply( Test_examples.pointsets_B, Test_examples.names, output_dir, 'gt_'+FLAGS.domain_B)
+util_io.output_point_cloud_ply( Test_examples.pointsets_A,  Test_examples.names, output_dir, 'gt_'+FLAGS.domain_A)
+util_io.output_point_cloud_ply( Test_examples.pointsets_B, Test_examples.names, output_dir, 'gt_'+FLAGS.domain_B)
 
 # print arguments
 for k, v in FLAGS._get_kwargs():
@@ -96,7 +96,7 @@ for k, v in FLAGS._get_kwargs():
 def train():
     with tf.Graph().as_default():
         with tf.device('/gpu:' + str(FLAGS.gpu)):
-            model = P2PNET.create_model(FLAGS)
+            model = geo_trans.create_model(FLAGS)
 
         ########## Init and Configuration   ##########
         saver = tf.train.Saver( max_to_keep=5 )
@@ -138,7 +138,7 @@ def train():
 
             is_training = True
 
-            Train_examples_shuffled = ioUtil.shuffle_examples(Train_examples)
+            Train_examples_shuffled = util_io.shuffle_examples(Train_examples)
 
             pointsets_A = Train_examples_shuffled.pointsets_A
             pointsets_B = Train_examples_shuffled.pointsets_B
@@ -319,9 +319,9 @@ def train():
                     Predicted_A_xyz = np.squeeze(np.array(results["Predicted_A"]))
                     Predicted_B_xyz = np.squeeze(np.array(results["Predicted_B"]))
 
-                    ioUtil.output_point_cloud_ply(Predicted_A_xyz, nametosave, output_dir,
+                    util_io.output_point_cloud_ply(Predicted_A_xyz, nametosave, output_dir,
                                                     'Ep' + str(epoch_num) + '_predicted_' + FLAGS.domain_A  + 'X1')
-                    ioUtil.output_point_cloud_ply(Predicted_B_xyz, nametosave, output_dir,
+                    util_io.output_point_cloud_ply(Predicted_B_xyz, nametosave, output_dir,
                                                     'Ep' + str(epoch_num) + '_predicted_' + FLAGS.domain_B  + 'X1')
 
                     # save predicted point sets with 4 feeding passes
@@ -332,9 +332,9 @@ def train():
                        Predicted_A_xyz = np.concatenate((Predicted_A_xyz, Predicted_A_xyz__), axis=1)
                        Predicted_B_xyz = np.concatenate((Predicted_B_xyz, Predicted_B_xyz__), axis=1)
 
-                    ioUtil.output_point_cloud_ply(Predicted_A_xyz, nametosave, output_dir,
+                    util_io.output_point_cloud_ply(Predicted_A_xyz, nametosave, output_dir,
                                                    'Ep' + str(epoch_num) + '_predicted_' + FLAGS.domain_A + 'X4')
-                    ioUtil.output_point_cloud_ply(Predicted_B_xyz, nametosave, output_dir,
+                    util_io.output_point_cloud_ply(Predicted_B_xyz, nametosave, output_dir,
                                                    'Ep' + str(epoch_num) + '_predicted_' + FLAGS.domain_B + 'X4')
 
                     # save predicted point sets with 8 feeding passes
@@ -345,9 +345,9 @@ def train():
                        Predicted_A_xyz = np.concatenate((Predicted_A_xyz, Predicted_A_xyz__), axis=1)
                        Predicted_B_xyz = np.concatenate((Predicted_B_xyz, Predicted_B_xyz__), axis=1)
 
-                    ioUtil.output_point_cloud_ply( Predicted_A_xyz, nametosave, output_dir,
+                    util_io.output_point_cloud_ply( Predicted_A_xyz, nametosave, output_dir,
                                                    'Ep' + str(epoch_num) + '_predicted_' + FLAGS.domain_A + 'X8')
-                    ioUtil.output_point_cloud_ply( Predicted_B_xyz, nametosave, output_dir,
+                    util_io.output_point_cloud_ply( Predicted_B_xyz, nametosave, output_dir,
                                                    'Ep' + str(epoch_num) + '_predicted_' + FLAGS.domain_B + 'X8')
 
 
