@@ -1,6 +1,7 @@
 import os
 import sys
 import collections
+import random
 BASE_DIR = os.path.dirname(__file__)
 sys.path.append(BASE_DIR)
 sys.path.append(   BASE_DIR + "/pointnet_plusplus/utils")
@@ -86,7 +87,7 @@ def create_model( FLAGS  ):
     domainA, domainB = FLAGS.domain_A, FLAGS.domain_B
 
     mean_normal_difference = get_Normal_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph, domainA, domainB)
-    mean_curvat_difference = get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B)
+    mean_curvat_difference = get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph)
 
     if FLAGS.regularWeight > 0:
         regul_loss = get_Regularizing_Loss(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_B)
@@ -318,7 +319,16 @@ def get_Curvature(covA, covB, gather_idxA1=None, gather_idxB1=None):
 
 
 def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_B, is_training_ph, domainA=None, domainB=None):
-    pca_k = 7
+    # pca_k = 7
+    pca_k = tf.cond(
+        is_training_ph,
+        lambda: (
+            random.choice([7, 15, 25]),
+        ),
+        lambda: (
+            7,
+        )
+    )
     # --1-- compute nearest point on pointSet from Predicted point
     # compute distance between predicted / target point cloud
     square_distA = pairwise_l2_norm2_batch( Predicted_A,   pointSet_A_ph ) # [B, N, N]
@@ -389,8 +399,17 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
         return 0.5 * (mean_normal_differenceA + mean_normal_differenceB)
 
 
-def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B):
-    pca_k = 7
+def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph):
+    # pca_k = 7
+    pca_k = tf.cond(
+        is_training_ph,
+        lambda: (
+            random.choice([7, 15, 25]),
+        ),
+        lambda: (
+            7,
+        )
+    )
     eps = 1e-8
 
     # --1-- compute nearest point on pointSet from Predicted point
