@@ -36,7 +36,7 @@ parser.add_argument('--decayEpoch',  type=int, default=50, help='steps(how many 
 parser.add_argument("--densityWeight", type=float, default=1.0, help="density weight [default: 1.0]")
 parser.add_argument("--regularWeight", type=float, default=0.1, help="regularization weight [default: 0.1]")
 parser.add_argument("--normalWeight", type=float, default=0.1, help="normal weight [default: 0.1]")
-parser.add_argument("--curvatWeight", type=float, default=0.1, help="curvature weight [default: 0.1]")
+parser.add_argument("--curvatWeight", type=float, default=0.15, help="curvature weight [default: 0.15]")
 parser.add_argument("--nnk", type=int, default=8, help="density:  number of nearest neighbours [default: 8]")
 
 parser.add_argument("--range_max", type=float, default=1.0, help="max length of point displacement[default: 1.0]")
@@ -185,8 +185,6 @@ def train():
                     "regul_loss": model.regul_loss,
                     "mean_normal_difference": model.mean_normal_difference, # mean normal diff
                     "mean_curvat_difference" : model.mean_curvat_difference, # mean curvature diff
-                    "domainA" : model.domainA, # start model domain
-                    "domainB" : model.domainB, # target model domain
                     "learning_rate": model.learning_rate,
                     "global_step": model.global_step,
                 }

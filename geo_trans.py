@@ -94,8 +94,9 @@ def create_model( FLAGS  ):
         regul_loss = tf.constant(0.0, dtype=tf.float32)
 
     DataLoss = data_loss_A + data_loss_B
-    TotalLoss = DataLoss + regul_loss * FLAGS.regularWeight + mean_curvat_difference * FLAGS.curvatWeight \
+    TotalLoss = DataLoss + regul_loss * FLAGS.regularWeight \
               + mean_normal_difference * FLAGS.normalWeight
+    # + mean_curvat_difference * FLAGS.curvatWeight 
 
     train_variables = tf.trainable_variables()
     trainer = tf.train.AdamOptimizer(learning_rate)
@@ -146,6 +147,7 @@ def create_model( FLAGS  ):
         regul_loss=regul_loss,
         mean_normal_difference=mean_normal_difference,
         mean_curvat_difference=mean_curvat_difference,
+        domainA=domainA, domainB=domainB,
         data_train=data_train,     total_train=total_train,
         learning_rate=learning_rate, global_step=global_step, bn_decay=bn_decay,
         training_sum_ops=training_sum_ops, testing_sum_ops=testing_sum_ops,
@@ -368,15 +370,17 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     dotA = tf.clip_by_value(dotA, 0.0, 1.0)
     dotB = tf.clip_by_value(dotB, 0.0, 1.0)
     no_normal_domain = {"skeleton", "cross"}
-    mean_normal_differenceA, mean_normal_differenceB = None, None
-    if is_training_ph:
-        mean_normal_differenceA = tf.reduce_mean(dotA)
-        mean_normal_differenceB = tf.reduce_mean(dotB)
-    else:
-        thetaA = tf.acos(dotA)  # [B, N]
-        thetaB = tf.acos(dotB)
-        mean_normal_differenceA = tf.reduce_mean(thetaA)
-        mean_normal_differenceB = tf.reduce_mean(thetaB)
+    mean_normal_differenceA, mean_normal_differenceB = tf.cond(
+        is_training_ph,
+        lambda: (
+            tf.reduce_mean(1.0 - tf.square(dotA)),
+            tf.reduce_mean(1.0 - tf.square(dotB))
+        ),
+        lambda: (
+            tf.reduce_mean(tf.acos(dotA)),
+            tf.reduce_mean(tf.acos(dotB))
+        )
+    )
     if domainA in no_normal_domain:
         return mean_normal_differenceB
     elif domainB in no_normal_domain:
@@ -435,7 +439,8 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
 
 
 def pairwise_l2_norm2_batch(x, y, scope=None):
-    with tf.op_scope([x, y], scope, 'pairwise_l2_norm2_batch'):
+    # with tf.op_scope([x, y], scope, 'pairwise_l2_norm2_batch'):
+    with tf.name_scope(scope, 'pairwise_l2_norm2_batch', [x, y]):
         nump_x = tf.shape(x)[1]
         nump_y = tf.shape(y)[1]
 
