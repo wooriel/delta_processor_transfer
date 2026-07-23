@@ -260,6 +260,53 @@ def get_Full_Index(pointset, k_neighbor, distA, distB):
     return gather_idxA, gather_idxB
 
 
+def get_random_subset(indices, k_samp):
+    B = tf.shape(indices)[0] # batch size in indices_A_ph
+    N = tf.shape(indices)[1] # size of point cloud
+
+    random_scores = tf.random_uniform(tf.shape(indices), minval=0.0, maxval=1.0, dtype=tf.float32)
+    first_score = tf.ones_like(random_scores[:, :, :1]) # preserve self
+    random_scores = tf.concat([first_score, random_scores[:, :, 1:]], axis=2)  # [B, N, K]
+    random_idx1 = tf.nn.top_k(random_scores, k=k_samp, sorted=False).indices # [B, N, k_samp]
+
+    batch_idx1 = tf.reshape(tf.range(B), [B, 1, 1])
+    batch_idx1 = tf.tile(batch_idx1, [1, N, k_samp]) # [B, N, k_samp]
+
+    point_idx1 = tf.reshape(tf.range(N), [1, N, 1])
+    point_idx1 = tf.tile(point_idx1, [B, 1, k_samp]) # duplicate 1st and 3rd axis, [B, N, k_samp]
+
+    gather_idx = tf.stack([batch_idx1, point_idx1, random_idx1], axis=-1) # [B, N, k_samp, 3]
+    samp_idx = tf.gather_nd(indices, gather_idx) # [B, N, k_samp]
+
+    return samp_idx
+
+
+def get_Sample_Index(pointset, k_neighbor, distA, distB):
+    k_samp = 7 # use same sampling for pred/target, maintain min patch size
+    # max(5, k_neighbor // 2) # minimum 5 samples, if random number does not work, convert to 7
+    sA = tf.nn.top_k(tf.negative(distA), k=k_neighbor) # [B, N, k_neighbor]
+    sB = tf.nn.top_k(tf.negative(distB), k=k_neighbor)
+    # get the index value
+    spidxA_full = sA.indices # [B, N, k_neighbor]
+    spidxB_full = sB.indices
+
+    spidxA = get_random_subset(spidxA_full, k_samp)  # [B, N, sample_num]
+
+    spidxB = get_random_subset(spidxB_full, k_samp)
+
+    B = tf.shape(pointset)[0] # batch size in pointSet_A_ph
+    N = tf.shape(spidxA)[1] # size of point cloud
+    Kn = tf.shape(spidxA)[2] # 1 in this case
+
+    batch_idx1 = tf.reshape(tf.range(B), [B, 1, 1]) # assign batch index
+    batch_idx1 = tf.tile(batch_idx1, [1, N, Kn]) # increase size, [B, N, Kn]
+
+    gather_idxA = tf.stack([batch_idx1, spidxA], axis=-1) # [B, N, Kn, 2]
+    gather_idxB = tf.stack([batch_idx1, spidxB], axis=-1)
+
+    return gather_idxA, gather_idxB
+
+
 def get_Cov_Matrix(pointA, pointB):
     centA = tf.reduce_mean(pointA, axis=-2, keep_dims=True) # [B, N, 1, 3]
     centB = tf.reduce_mean(pointB, axis=-2, keep_dims=True)
@@ -322,12 +369,8 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     # pca_k = 7
     pca_k = tf.cond(
         is_training_ph,
-        lambda: (
-            random.choice([7, 15, 25]),
-        ),
-        lambda: (
-            7,
-        )
+        lambda: (random.choice([7, 15, 25])),
+        lambda: (7)
     )
     # --1-- compute nearest point on pointSet from Predicted point
     # compute distance between predicted / target point cloud
@@ -341,7 +384,11 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     ssquare_distA = pairwise_l2_norm2_batch( pointSet_A_ph,   pointSet_A_ph ) # [B, N, 3]
     ssquare_distB = pairwise_l2_norm2_batch( pointSet_B_ph,   pointSet_B_ph )
     # knn index of target point
-    gather_idxA_gt, gather_idxB_gt = get_Full_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB)
+    gather_idxA_gt, gather_idxB_gt = tf.cond(
+        is_training_ph,
+        lambda: (get_Sample_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB)),
+        lambda: (get_Full_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB))
+    )
 
     # knn points from target point
     snnA_points = tf.gather_nd(pointSet_A_ph, gather_idxA_gt) # [B, N, Kgt, 3]
@@ -362,7 +409,12 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     nsquare_distA = pairwise_l2_norm2_batch( Predicted_A,   Predicted_A ) # [B, N, 3]
     nsquare_distB = pairwise_l2_norm2_batch( Predicted_B,   Predicted_B )
     # knn index of predicted point
-    ngather_idxA, ngather_idxB = get_Full_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB)
+    ngather_idxA, ngather_idxB = tf.cond(
+        is_training_ph,
+        lambda: (get_Sample_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB)),
+        lambda: (get_Full_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB))
+    )
+    # ngather_idxA, ngather_idxB = get_Full_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB)
 
     # knn points from target point
     nnA_points = tf.gather_nd(Predicted_A, ngather_idxA) # [B, N, Kpd, 3]
@@ -403,12 +455,8 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
     # pca_k = 7
     pca_k = tf.cond(
         is_training_ph,
-        lambda: (
-            random.choice([7, 15, 25]),
-        ),
-        lambda: (
-            7,
-        )
+        lambda: (random.choice([7, 15, 25])),
+        lambda: (7)
     )
     eps = 1e-8
 
@@ -424,7 +472,12 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
     ssquare_distA = pairwise_l2_norm2_batch( pointSet_A_ph,   pointSet_A_ph ) # [B, N, 3]
     ssquare_distB = pairwise_l2_norm2_batch( pointSet_B_ph,   pointSet_B_ph )
     # knn index of target point
-    gather_idxA_gt, gather_idxB_gt = get_Full_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB)
+    # gather_idxA_gt, gather_idxB_gt = get_Full_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB)
+    gather_idxA_gt, gather_idxB_gt = tf.cond(
+        is_training_ph,
+        lambda: (get_Sample_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB)),
+        lambda: (get_Full_Index(pointSet_A_ph, pca_k, ssquare_distA, ssquare_distB))
+    )
 
     # knn points from target point
     snnA_points = tf.gather_nd(pointSet_A_ph, gather_idxA_gt) # [B, N, Kgt, 3]
@@ -438,7 +491,12 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
     # get knn of n = 3 on pointSet
     nsquare_distA = pairwise_l2_norm2_batch( Predicted_A,   Predicted_A ) # [B, N, 3]
     nsquare_distB = pairwise_l2_norm2_batch( Predicted_B,   Predicted_B )
-    ngather_idxA, ngather_idxB = get_Full_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB)
+    # ngather_idxA, ngather_idxB = get_Full_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB)
+    ngather_idxA, ngather_idxB = tf.cond(
+        is_training_ph,
+        lambda: (get_Sample_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB)),
+        lambda: (get_Full_Index(Predicted_A, pca_k, nsquare_distA, nsquare_distB))
+    )
 
     # knn points from predicted point
     nnA_points = tf.gather_nd(Predicted_A, ngather_idxA) # [B, N, Kpd, 3]
