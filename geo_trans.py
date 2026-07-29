@@ -369,9 +369,14 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     # pca_k = 7
     pca_k = tf.cond(
         is_training_ph,
-        lambda: (random.choice([7, 15, 25])),
-        lambda: (7)
+        lambda: (random.choice([24, 48])),
+        lambda: (100)
     )
+    # pca_k = tf.cond(
+    #     is_training_ph,
+    #     lambda: (random.choice([7, 15, 25])),
+    #     lambda: (7)
+    # )
     # --1-- compute nearest point on pointSet from Predicted point
     # compute distance between predicted / target point cloud
     square_distA = pairwise_l2_norm2_batch( Predicted_A,   pointSet_A_ph ) # [B, N, N]
@@ -432,11 +437,13 @@ def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_
     dotA = tf.clip_by_value(dotA, 0.0, 1.0)
     dotB = tf.clip_by_value(dotB, 0.0, 1.0)
     no_normal_domain = {"skeleton", "cross"}
+    # tf.reduce_mean(1.0 - tf.square(dotA)),
+    # tf.reduce_mean(1.0 - tf.square(dotB))
     mean_normal_differenceA, mean_normal_differenceB = tf.cond(
         is_training_ph,
         lambda: (
-            tf.reduce_mean(1.0 - tf.square(dotA)),
-            tf.reduce_mean(1.0 - tf.square(dotB))
+            tf.reduce_mean(1.0 - tf.abs(dotA)),
+            tf.reduce_mean(1.0 - tf.abs(dotB))
         ),
         lambda: (
             tf.reduce_mean(tf.acos(dotA)),
@@ -455,9 +462,14 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
     # pca_k = 7
     pca_k = tf.cond(
         is_training_ph,
-        lambda: (random.choice([7, 15, 25])),
-        lambda: (7)
+        lambda: (random.choice([24, 48])),
+        lambda: (100)
     )
+    # pca_k = tf.cond(
+    #     is_training_ph,
+    #     lambda: (random.choice([7, 15, 25])),
+    #     lambda: (7)
+    # )
     eps = 1e-8
 
     # --1-- compute nearest point on pointSet from Predicted point
