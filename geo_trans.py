@@ -23,6 +23,7 @@ Model = collections.namedtuple("Model", \
                                regul_loss, \
                                mean_normal_difference, \
                                mean_curvat_difference, \
+                               obj, \
                                domainA, domainB, \
                                data_train, total_train, \
                                learning_rate,  global_step,  bn_decay, \
@@ -30,7 +31,7 @@ Model = collections.namedtuple("Model", \
                                train_dataloss_A_ph,  train_dataloss_B_ph, train_regul_ph, \
                                test_dataloss_A_ph,   test_dataloss_B_ph,  test_regul_ph"                    )
 
-def create_model( FLAGS  ):
+def create_model( FLAGS ):
 
     ############################################################
     ####################  Hyper-parameters   ####################
@@ -84,9 +85,10 @@ def create_model( FLAGS  ):
 
     data_loss_B, shapeLoss_B, densityLoss_B = get_Geometric_Loss(Predicted_B, pointSet_B_ph, FLAGS)
 
+    obj = FLAGS.test_hdf5.split("/")[1].split(".")[0].split("_")[0] == "airplane"
     domainA, domainB = FLAGS.domain_A, FLAGS.domain_B
 
-    mean_normal_difference = get_Normal_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph, domainA, domainB)
+    mean_normal_difference = get_Normal_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph, obj, domainA, domainB)
     mean_curvat_difference = get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicted_B, is_training_ph)
 
     if FLAGS.regularWeight > 0:
@@ -148,6 +150,7 @@ def create_model( FLAGS  ):
         regul_loss=regul_loss,
         mean_normal_difference=mean_normal_difference,
         mean_curvat_difference=mean_curvat_difference,
+        obj=obj,
         domainA=domainA, domainB=domainB,
         data_train=data_train,     total_train=total_train,
         learning_rate=learning_rate, global_step=global_step, bn_decay=bn_decay,
@@ -365,12 +368,16 @@ def get_Curvature(covA, covB, gather_idxA1=None, gather_idxB1=None):
     return curvatureA, curvatureB
 
 
-def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_B, is_training_ph, domainA=None, domainB=None):
+def get_Normal_Difference(pointSet_A_ph, pointSet_B_ph,  Predicted_A, Predicted_B, is_training_ph, obj, domainA=None, domainB=None):
+    surf_patch = (obj and domainB == "surface")
     # pca_k = 7
     pca_k = tf.cond(
         is_training_ph,
         lambda: (random.choice([24, 48])),
-        lambda: (100)
+        lambda: tf.constant(
+            72 if surf_patch else 200,
+            dtype=tf.int32
+        )
     )
     # pca_k = tf.cond(
     #     is_training_ph,
@@ -463,7 +470,7 @@ def get_Curvature_Difference(pointSet_A_ph, pointSet_B_ph, Predicted_A, Predicte
     pca_k = tf.cond(
         is_training_ph,
         lambda: (random.choice([24, 48])),
-        lambda: (100)
+        lambda: (200)
     )
     # pca_k = tf.cond(
     #     is_training_ph,

@@ -36,7 +36,7 @@ parser.add_argument('--decayEpoch',  type=int, default=50, help='steps(how many 
 
 parser.add_argument("--densityWeight", type=float, default=1.0, help="density weight [default: 1.0]")
 parser.add_argument("--regularWeight", type=float, default=0.1, help="regularization weight [default: 0.1]")
-parser.add_argument("--normalWeight", type=float, default=0.2, help="normal weight [default: 0.1]")
+parser.add_argument("--normalWeight", type=float, default=0.1, help="normal weight [default: 0.1]")
 parser.add_argument("--curvatWeight", type=float, default=0.1, help="curvature weight [default: 0.1]")
 parser.add_argument("--nnk", type=int, default=8, help="density:  number of nearest neighbours [default: 8]")
 
