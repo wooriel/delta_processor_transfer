@@ -2,11 +2,12 @@
 ## Model Transformation
 
 ### ⚙️ Environment Setup
-Install docker
+Docker should be installed prior to run this model.
 1. Clone this repository
 <pre><code>git clone https://github.com/wooriel/delta_processor_transfer.git</code></pre>
-2. Build docker file
-<pre><code>docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) -t delta_trans . </code></pre>
+2. Pull docker image from [docker hub link](https://hub.docker.com/r/tensorflow/tensorflow/tags?name=1.3.0) and build docker file
+<pre><code>docker pull tensorflow/tensorflow:1.3.0-gpu
+docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) -t delta_trans . </code></pre>
 3. Create docker container
 <pre><code>docker run --gpus all -it --name geo_trans_docker -v $(pwd):/home/user/delta_processor_transfer delta_trans</code></pre>
 4. Compile PointNet++
