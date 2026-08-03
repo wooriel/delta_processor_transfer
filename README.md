@@ -4,7 +4,7 @@
 ### ⚙️ Environment Setup
 Install docker
 1. Clone this repository
-<pre><code>git clone </code></pre>
+<pre><code>git clone https://github.com/wooriel/delta_processor_transfer.git</code></pre>
 2. Build docker file
 <pre><code>docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) -t delta_trans . </code></pre>
 3. Create docker container
