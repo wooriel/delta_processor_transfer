@@ -41,7 +41,7 @@ The unzipped dataset should have below structure
 To train point cloud transfer model, run the command:
 <pre><code>./train.py</code></pre>
 This will train point cloud displacement between below form and category.
-| class | domain 1 | domain 2 |
+| Class | Domain 1 | Domain 2 |
 |:-----:|:------:|:------:|
 | airplane | skeleton | surface |
 | airplane | skeleton | scan |
