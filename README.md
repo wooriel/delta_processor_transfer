@@ -1,9 +1,6 @@
 # Starlab 8년차
 ## Model Transformation
 
-### 📖 Overview
-delta_processor_transfer is 
-
 ### ⚙️ Environment Setup
 Install docker
 1. Clone this repository
