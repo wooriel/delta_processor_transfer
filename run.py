@@ -10,7 +10,6 @@ import datetime
 import time
 import collections
 import math
-import tqdm
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(BASE_DIR)

@@ -12,6 +12,7 @@ import collections
 import math
 import tqdm
 
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(BASE_DIR)
 
@@ -114,13 +115,13 @@ def train():
         # Restore variables from disk.
         Start_epoch_number = 1
         if FLAGS.checkpoint is not None:
-            print('load checkpoint: ' + FLAGS.checkpoint  )
+            # print('load checkpoint: ' + FLAGS.checkpoint  )
             saver.restore(sess, FLAGS.checkpoint )
 
             fname = os.path.basename( FLAGS.checkpoint )
             Start_epoch_number = int( fname[6:-5] )  +  1
 
-            print( 'Start_epoch_number = ' + str(Start_epoch_number) )
+            # print( 'Start_epoch_number = ' + str(Start_epoch_number) )
 
 
         train_writer = tf.summary.FileWriter(SUMMARIES_FOLDER + '/train', sess.graph)
@@ -241,19 +242,19 @@ def train():
 
             train_writer.add_summary(training_sum, epoch_num)
 
-            print(  '\tData_loss_A = %.4f,' % total_data_loss_A    + \
-                    '    shape = %.4f,' % total_shape_loss_A + \
-                    '    density = %.4f' % total_density_loss_A )
+            # print(  '\tData_loss_A = %.4f,' % total_data_loss_A    + \
+            #         '    shape = %.4f,' % total_shape_loss_A + \
+            #         '    density = %.4f' % total_density_loss_A )
 
-            print(  '\tData_loss_B = %.4f,' % total_data_loss_B    + \
-                    '    shape = %.4f,' % total_shape_loss_B + \
-                    '    density = %.4f' % total_density_loss_B )
+            # print(  '\tData_loss_B = %.4f,' % total_data_loss_B    + \
+            #         '    shape = %.4f,' % total_shape_loss_B + \
+            #         '    density = %.4f' % total_density_loss_B )
 
-            print(  '\tReg_loss: %.4f\n' % total_reg_loss)
+            # print(  '\tReg_loss: %.4f\n' % total_reg_loss)
 
             print('\tMean_normal_difference: %.6f rad\n' % total_normal_difference) # mean normal diff
-            print('\tMean_normal_difference: %.6f %%\n' % (total_normal_difference/(math.pi/2)*100)) # mean normal diff by percentage
-            print('\tMean_curvature_difference: %.12f\n' % total_curvat_difference) # mean curvature diff
+            print('\tMean_normal_difference: %.3f %%\n' % (total_normal_difference/(math.pi*2)*100)) # mean normal diff by percentage
+            print('\tMean_curvature_difference: %.3f %%\n' % total_curvat_difference * 100) # mean curvature diff
 
             elapsed_time = time.time() - start_time
             print( '\tply/sec:' + str( round(num_data/elapsed_time) ) )
@@ -387,37 +388,29 @@ def train():
 
             test_writer.add_summary(testing_sum, epoch_num)
 
-            print('\tData_loss_A = %.4f,' % total_data_loss_A  + \
-                  '    shape = %.4f,' % total_shape_loss_A + \
-                  '    density = %.4f' % total_density_loss_A)
+            # print('\tData_loss_A = %.4f,' % total_data_loss_A  + \
+            #       '    shape = %.4f,' % total_shape_loss_A + \
+            #       '    density = %.4f' % total_density_loss_A)
 
-            print('\tData_loss_B = %.4f,' % total_data_loss_B + \
-                  '    shape = %.4f,' % total_shape_loss_B + \
-                  '    density = %.4f' % total_density_loss_B)
+            # print('\tData_loss_B = %.4f,' % total_data_loss_B + \
+            #       '    shape = %.4f,' % total_shape_loss_B + \
+            #       '    density = %.4f' % total_density_loss_B)
 
-            print('\tReg_loss: %.4f\n' % total_reg_loss)
+            # print('\tReg_loss: %.4f\n' % total_reg_loss)
+            print('<< Class %s with domain %s and %s >>' % (os.path.basename(FLAGS.test_hdf5).split("_")[0].upper(), FLAGS.domain_A, FLAGS.domain_B))
+            # print('Mean_normal_difference: %.3f rad\n' % total_normal_difference) # mean normal diff
+            print('Mean_normal_difference: %.3f %%' % (total_normal_difference/(math.pi*2)*100)) # mean normal diff by percentage
+            print('Mean_curvature_difference: %.3f %%' % (total_curvat_difference * 100)) # mean curvature diff
 
-            print('\tMean_normal_difference: %.6f rad\n' % total_normal_difference) # mean normal diff
-            print('\tMean_normal_difference: %.6f %%\n' % (total_normal_difference/(math.pi/2)*100)) # mean normal diff by percentage
-            print('\tMean_curvature_difference: %.12f\n' % total_curvat_difference) # mean curvature diff
-
-            log_text = ('\tData_loss_A = %.4f,    shape = %.4f,    density = %.4f\n' \
-                        '\tData_loss_B = %.4f,    shape = %.4f,    density = %.4f\n' \
-                        '\tReg_loss: %.4f\n' \
-                        '\tMean_normal_difference: %.6f rad\n' \
-                        '\tMean_normal_difference: %.6f %%\n' \
-                        '\tMean_curvature_difference: %.12f\n' % (
-                            total_data_loss_A,
-                            total_shape_loss_A,
-                            total_density_loss_A,
-                            total_data_loss_B,
-                            total_shape_loss_B,
-                            total_density_loss_B,
-                            total_reg_loss,
-                            total_normal_difference,
-                            (total_normal_difference/(math.pi/2)*100),
-                            total_curvat_difference,
-                        )
+            log_text = (
+                '<< Class %s with domain: %s and %s >>\n' \
+                '\tMean_normal_difference: %.3f %%\n' \
+                '\tMean_curvature_difference: %.3f %%\n' % (
+                    os.path.basename(FLAGS.test_hdf5).split("_")[0].upper(),
+                    FLAGS.domain_A, FLAGS.domain_B,
+                    (total_normal_difference/(math.pi*2)*100),
+                    (total_curvat_difference*100)
+                )
             )
 
             if log_file is not None:
@@ -428,6 +421,9 @@ def train():
 
         if not os.path.exists(MODEL_STORAGE_PATH):
             os.mkdir(MODEL_STORAGE_PATH)
+
+        if not os.path.exists("logs"):
+            os.mkdir("logs")
 
         if FLAGS.mode=='train':
             for epoch in range(Start_epoch_number,  TRAINING_EPOCHES+1):
@@ -441,15 +437,14 @@ def train():
                     print( 'Successfully store the checkpoint model into ' + cp_filename)
 
                     print('\n<<< Testing on the test dataset...')
-                    with open('train.txt', 'a') as eval_log_file:
+                    with open('logs/train_disp.txt', 'a') as eval_log_file:
                         eval_one_epoch(epoch, mustSavePly=True, log_file=eval_log_file)
 
         else:
 
-            print( '\n<<< Testing on the test dataset ...')
-            with open('test.txt', 'a') as eval_log_file:
+            # print('<<Testing on the {} Dataset>>'.format(os.path.basename(FLAGS.test_hdf5).split("_")[0].upper()))
+            with open('logs/test_disp.txt', 'a') as eval_log_file:
                 eval_one_epoch(Start_epoch_number, mustSavePly=True, log_file=eval_log_file)
-
 
 
 if __name__ == '__main__':
