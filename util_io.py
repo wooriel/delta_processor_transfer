@@ -50,7 +50,7 @@ def output_point_cloud_ply(xyzs, names, output_dir, foldername ):
 
     for fid in range(numFiles):
 
-        print('write: ' + plydir +'/'+names[fid]+'.ply')
+        # print('write: ' + plydir +'/'+names[fid]+'.ply')
 
         with open( plydir +'/'+names[fid]+'.ply', 'w') as f:
             pn = xyzs.shape[1]

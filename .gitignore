@@ -2,4 +2,5 @@ data_hdf5/
 output_*/
 figures/
 *.txt
+*.pyc
 pointnet_plusplus/

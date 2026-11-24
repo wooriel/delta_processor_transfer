@@ -13,6 +13,7 @@ import math
 import tqdm
 
 
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(BASE_DIR)
 
@@ -29,6 +30,7 @@ parser.add_argument('--domain_A', default='skeleton', help='name of domain A')
 parser.add_argument('--domain_B', default='surface',  help='name of domain B')
 
 parser.add_argument('--mode', type=str, default='train', help='train or test')
+parser.add_argument('--log', type=str, default='test_disp.txt', help='log file name')
 parser.add_argument('--gpu', type=int, default=0, help='which GPU to use [default: 0]')
 parser.add_argument('--batch_size', type=int, default=4, help='Batch Size during training [default: 4]')
 parser.add_argument('--epoch', type=int, default=200, help='number of epoches to run [default: 200]')
@@ -254,7 +256,7 @@ def train():
 
             print('\tMean_normal_difference: %.6f rad\n' % total_normal_difference) # mean normal diff
             print('\tMean_normal_difference: %.3f %%\n' % (total_normal_difference/(math.pi*2)*100)) # mean normal diff by percentage
-            print('\tMean_curvature_difference: %.3f %%\n' % total_curvat_difference * 100) # mean curvature diff
+            print('\tMean_curvature_difference: %.3f %%\n' % (total_curvat_difference * 100)) # mean curvature diff
 
             elapsed_time = time.time() - start_time
             print( '\tply/sec:' + str( round(num_data/elapsed_time) ) )
@@ -425,6 +427,7 @@ def train():
         if not os.path.exists("logs"):
             os.mkdir("logs")
 
+        log_dir = "logs"
         if FLAGS.mode=='train':
             for epoch in range(Start_epoch_number,  TRAINING_EPOCHES+1):
 
@@ -437,13 +440,13 @@ def train():
                     print( 'Successfully store the checkpoint model into ' + cp_filename)
 
                     print('\n<<< Testing on the test dataset...')
-                    with open('logs/train_disp.txt', 'a') as eval_log_file:
+                    with open("{}/{}".format(log_dir, FLAGS.log), 'a') as eval_log_file:
                         eval_one_epoch(epoch, mustSavePly=True, log_file=eval_log_file)
 
         else:
 
             # print('<<Testing on the {} Dataset>>'.format(os.path.basename(FLAGS.test_hdf5).split("_")[0].upper()))
-            with open('logs/test_disp.txt', 'a') as eval_log_file:
+            with open("{}/{}".format(log_dir, FLAGS.log), 'a') as eval_log_file:
                 eval_one_epoch(Start_epoch_number, mustSavePly=True, log_file=eval_log_file)
 
 

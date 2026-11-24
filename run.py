@@ -11,6 +11,8 @@ import time
 import collections
 import math
 
+
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(BASE_DIR)
 
@@ -27,6 +29,7 @@ parser.add_argument('--domain_A', default='skeleton', help='name of domain A')
 parser.add_argument('--domain_B', default='surface',  help='name of domain B')
 
 parser.add_argument('--mode', type=str, default='train', help='train or test')
+parser.add_argument('--log', type=str, default='test_disp.txt', help='log file name')
 parser.add_argument('--gpu', type=int, default=0, help='which GPU to use [default: 0]')
 parser.add_argument('--batch_size', type=int, default=4, help='Batch Size during training [default: 4]')
 parser.add_argument('--epoch', type=int, default=200, help='number of epoches to run [default: 200]')
@@ -91,8 +94,8 @@ util_io.output_point_cloud_ply( Test_examples.pointsets_A,  Test_examples.names,
 util_io.output_point_cloud_ply( Test_examples.pointsets_B, Test_examples.names, output_dir, 'gt_'+FLAGS.domain_B)
 
 # print arguments
-for k, v in FLAGS._get_kwargs():
-    print(k + ' = ' + str(v) )
+# for k, v in FLAGS._get_kwargs():
+#     print(k + ' = ' + str(v) )
 
 
 def train():
@@ -113,13 +116,13 @@ def train():
         # Restore variables from disk.
         Start_epoch_number = 1
         if FLAGS.checkpoint is not None:
-            print('load checkpoint: ' + FLAGS.checkpoint  )
+            # print('load checkpoint: ' + FLAGS.checkpoint  )
             saver.restore(sess, FLAGS.checkpoint )
 
             fname = os.path.basename( FLAGS.checkpoint )
             Start_epoch_number = int( fname[6:-5] )  +  1
 
-            print( 'Start_epoch_number = ' + str(Start_epoch_number) )
+            # print( 'Start_epoch_number = ' + str(Start_epoch_number) )
 
 
         train_writer = tf.summary.FileWriter(SUMMARIES_FOLDER + '/train', sess.graph)
@@ -386,39 +389,32 @@ def train():
 
             test_writer.add_summary(testing_sum, epoch_num)
 
-            print('\tData_loss_A = %.4f,' % total_data_loss_A  + \
-                  '    shape = %.4f,' % total_shape_loss_A + \
-                  '    density = %.4f' % total_density_loss_A)
+            # print('\tData_loss_A = %.4f,' % total_data_loss_A  + \
+            #       '    shape = %.4f,' % total_shape_loss_A + \
+            #       '    density = %.4f' % total_density_loss_A)
 
-            print('\tData_loss_B = %.4f,' % total_data_loss_B + \
-                  '    shape = %.4f,' % total_shape_loss_B + \
-                  '    density = %.4f' % total_density_loss_B)
+            # print('\tData_loss_B = %.4f,' % total_data_loss_B + \
+            #       '    shape = %.4f,' % total_shape_loss_B + \
+            #       '    density = %.4f' % total_density_loss_B)
 
-            print('\tReg_loss: %.4f\n' % total_reg_loss)
+            # print('\tReg_loss: %.4f\n' % total_reg_loss)
 
-            print('\tMean_normal_difference: %.6f rad\n' % total_normal_difference) # mean normal diff
-            print('\tMean_normal_difference: %.6f %%\n' % (total_normal_difference/(math.pi/2)*100)) # mean normal diff by percentage
-            print('\tMean_curvature_difference: %.12f\n' % total_curvat_difference) # mean curvature diff
+            print('<< Class %s with domain %s and %s >>' % (os.path.basename(FLAGS.test_hdf5).split("_")[0].upper(), FLAGS.domain_A, FLAGS.domain_B))
+            # print('Mean_normal_difference: %.3f rad\n' % total_normal_difference) # mean normal diff
+            print('\tMean_normal_difference: %.3f %%\n' % (total_normal_difference/(math.pi*2)*100)) # mean normal diff by percentage
+            print('\tMean_curvature_difference: %.3f %%\n' % (total_curvat_difference * 100)) # mean curvature diff
 
-            log_text = ('\tData_loss_A = %.4f,    shape = %.4f,    density = %.4f\n' \
-                        '\tData_loss_B = %.4f,    shape = %.4f,    density = %.4f\n' \
-                        '\tReg_loss: %.4f\n' \
-                        '\tMean_normal_difference: %.6f rad\n' \
-                        '\tMean_normal_difference: %.6f %%\n' \
-                        '\tMean_curvature_difference: %.12f\n' % (
-                            total_data_loss_A,
-                            total_shape_loss_A,
-                            total_density_loss_A,
-                            total_data_loss_B,
-                            total_shape_loss_B,
-                            total_density_loss_B,
-                            total_reg_loss,
-                            total_normal_difference,
-                            (total_normal_difference/(math.pi/2)*100),
-                            total_curvat_difference,
-                        )
+            log_text = (
+                '<< Class %s with domain: %s and %s >>\n' \
+                '\tMean_normal_difference: %.3f %%\n' \
+                '\tMean_curvature_difference: %.3f %%\n' % (
+                    os.path.basename(FLAGS.test_hdf5).split("_")[0].upper(),
+                    FLAGS.domain_A, FLAGS.domain_B,
+                    (total_normal_difference/(math.pi*2)*100),
+                    (total_curvat_difference*100)
+                )
             )
-
+            
             if log_file is not None:
                 log_file.write(log_text)
                 log_file.flush()
@@ -428,6 +424,7 @@ def train():
         if not os.path.exists(MODEL_STORAGE_PATH):
             os.mkdir(MODEL_STORAGE_PATH)
 
+        log_dir = "logs"
         if FLAGS.mode=='train':
             for epoch in range(Start_epoch_number,  TRAINING_EPOCHES+1):
 
@@ -440,13 +437,13 @@ def train():
                     print( 'Successfully store the checkpoint model into ' + cp_filename)
 
                     print('\n<<< Testing on the test dataset...')
-                    with open('train.txt', 'a') as eval_log_file:
+                    with open("{}/{}".format(log_dir, FLAGS.log), 'a') as eval_log_file:
                         eval_one_epoch(epoch, mustSavePly=True, log_file=eval_log_file)
 
         else:
 
-            print( '\n<<< Testing on the test dataset ...')
-            with open('test.txt', 'a') as eval_log_file:
+            # print( '\n<<< Testing on the test dataset ...')
+            with open("{}/{}".format(log_dir, FLAGS.log), 'a') as eval_log_file:
                 eval_one_epoch(Start_epoch_number, mustSavePly=True, log_file=eval_log_file)
 
 
