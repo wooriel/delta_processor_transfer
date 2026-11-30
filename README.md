@@ -26,7 +26,7 @@ ls -l tf_interpolate_so.so
 cd ../../..</code></pre>
 
 ### 📁 Data Download
-The preprocessed ModelNet40 dataset can be downloaded from [link]()
+The preprocessed ModelNet40 dataset can be downloaded from [link](https://drive.google.com/file/d/16DxyB5Wx_1xFfANvCX74Dp-OgQ1jVPlP/view?usp=drive_link)
 The unzipped dataset should have below structure
 <pre><code>ㄴdata_hdf5
   ㄴairplane_test.hdf5
@@ -55,7 +55,7 @@ This will train point cloud displacement between below form and category.
  
 
 ### 🧪 Test
-The pretrained model can be downloaded from [link]()
+The pretrained model can be downloaded from [link](https://drive.google.com/file/d/1shvGmgawGdOc-cbf3lkxmw1amLRQfbpr/view?usp=sharing)
 The unzipped model should have below structure
 <pre><code># Insert later</code></pre>
 To test the pretrained model or trained model, run the command:
