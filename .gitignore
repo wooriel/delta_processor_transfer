@@ -4,3 +4,5 @@ figures/
 *.txt
 *.pyc
 pointnet_plusplus/
+pretrained/
+*.zip

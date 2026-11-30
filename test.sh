@@ -8,27 +8,27 @@ echo "       Starting Displacement Test       "
 echo "========================================"
 
 ### airplane
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/airplane_train.hdf5'   --test_hdf5='data_hdf5/airplane_test.hdf5' --domain_A=skeleton --domain_B=surface  --gpu=0 --checkpoint='output_airplane_skeleton-surface/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/airplane_train.hdf5'   --test_hdf5='data_hdf5/airplane_test.hdf5' --domain_A=skeleton --domain_B=surface  --gpu=0 --checkpoint='pretrained/airplane_skeleton-surface/trained_models/epoch_200.ckpt'
 
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/airplane_train.hdf5'   --test_hdf5='data_hdf5/airplane_test.hdf5' --domain_A=skeleton --domain_B=scan  --gpu=0 --checkpoint='output_airplane_skeleton-scan/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/airplane_train.hdf5'   --test_hdf5='data_hdf5/airplane_test.hdf5' --domain_A=skeleton --domain_B=scan  --gpu=0 --checkpoint='pretrained/airplane_skeleton-scan/trained_models/epoch_200.ckpt'
 
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/airplane_train.hdf5'   --test_hdf5='data_hdf5/airplane_test.hdf5' --domain_A=scan --domain_B=surface  --gpu=0 --checkpoint='output_airplane_scan-surface/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/airplane_train.hdf5'   --test_hdf5='data_hdf5/airplane_test.hdf5' --domain_A=scan --domain_B=surface  --gpu=0 --checkpoint='pretrained/airplane_scan-surface/trained_models/epoch_200.ckpt'
 
 
 ### chair
-python -u run.py --mode=test  --log="test_disp_save.txt"   --train_hdf5='data_hdf5/chair_train.hdf5'   --test_hdf5='data_hdf5/chair_test.hdf5' --domain_A=skeleton --domain_B=surface  --gpu=0 --checkpoint='output_chair_skeleton-surface/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"   --train_hdf5='data_hdf5/chair_train.hdf5'   --test_hdf5='data_hdf5/chair_test.hdf5' --domain_A=skeleton --domain_B=surface  --gpu=0 --checkpoint='pretrained/chair_skeleton-surface/trained_models/epoch_200.ckpt'
 
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/chair_train.hdf5'   --test_hdf5='data_hdf5/chair_test.hdf5' --domain_A=skeleton --domain_B=scan  --gpu=0 --checkpoint='output_chair_skeleton-scan/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/chair_train.hdf5'   --test_hdf5='data_hdf5/chair_test.hdf5' --domain_A=skeleton --domain_B=scan  --gpu=0 --checkpoint='pretrained/chair_skeleton-scan/trained_models/epoch_200.ckpt'
 
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/chair_train.hdf5'   --test_hdf5='data_hdf5/chair_test.hdf5' --domain_A=scan --domain_B=surface  --gpu=0 --checkpoint='output_chair_scan-surface/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/chair_train.hdf5'   --test_hdf5='data_hdf5/chair_test.hdf5' --domain_A=scan --domain_B=surface  --gpu=0 --checkpoint='pretrained/chair_scan-surface/trained_models/epoch_200.ckpt'
 
 
 ### bed
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/bed_train.hdf5'   --test_hdf5='data_hdf5/bed_test.hdf5' --domain_A=cross --domain_B=surface  --gpu=0 --checkpoint='output_bed_cross-surface/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/bed_train.hdf5'   --test_hdf5='data_hdf5/bed_test.hdf5' --domain_A=cross --domain_B=surface  --gpu=0 --checkpoint='pretrained/bed_cross-surface/trained_models/epoch_200.ckpt'
 
 
 ### sofa
-python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/sofa_train.hdf5'   --test_hdf5='data_hdf5/sofa_test.hdf5' --domain_A=cross --domain_B=surface  --gpu=0 --checkpoint='output_sofa_cross-surface/trained_models/epoch_200.ckpt'
+python -u run.py --mode=test  --log="test_disp_save.txt"  --train_hdf5='data_hdf5/sofa_train.hdf5'   --test_hdf5='data_hdf5/sofa_test.hdf5' --domain_A=cross --domain_B=surface  --gpu=0 --checkpoint='pretrained/sofa_cross-surface/trained_models/epoch_200.ckpt'
 
 ### Computing Weighted Average from the Log
 python - <<'PY'
