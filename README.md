@@ -25,6 +25,9 @@ ls -l tf_interpolate_so.so
 
 cd ../../..</code></pre>
 
+5. If GPU is unavailable
+Download Pointnet_plusplus for CPU from [link]()
+
 ### 📁 Data Download
 The preprocessed ModelNet40 dataset can be downloaded from [link](https://drive.google.com/file/d/16DxyB5Wx_1xFfANvCX74Dp-OgQ1jVPlP/view?usp=drive_link)
 The unzipped dataset should have below structure
