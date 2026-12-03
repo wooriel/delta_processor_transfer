@@ -13,10 +13,10 @@ RUN pip install --upgrade "pip<21" "setuptools<45" "wheel<0.35" && \
     pip install numpy==1.13.3 h5py==2.7.1
 
 # Create working directory
-RUN mkdir -p /home/${USERNAME}/geo_trans && \
+RUN mkdir -p /home/${USERNAME}/delta_processor_transfer && \
     chown -R ${USERNAME}:${USERNAME} /home/${USERNAME}
 
 USER ${USERNAME}
-WORKDIR /home/${USERNAME}/geo_trans
+WORKDIR /home/${USERNAME}/delta_processor_transfer
 
 CMD ["/bin/bash"]
