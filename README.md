@@ -11,6 +11,9 @@ docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) -t delt
 3. Create docker container
 <pre><code>docker run --gpus all -it --name geo_trans_docker -v $(pwd):/home/user/delta_processor_transfer delta_trans</code></pre>
 4. Compile PointNet++
+Download PointNet++ from below git repository.
+<pre><code>git clone https://github.com/charlesq34/pointnet2</code></pre>
+Then compile the operators.
 <pre><code>cd pointnet_plusplus/tf_ops/sampling
 bash tf_sampling_compile.sh
 ls -l tf_sampling_so.so
